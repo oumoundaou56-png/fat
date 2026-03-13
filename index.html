@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Espagnol 5ème 🇪🇸</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rouge: #e63946;
+    --jaune: #f4d35e;
+    --or: #e9c46a;
+    --vert: #2a9d8f;
+    --bleu: #457b9d;
+    --fond: #fff8f0;
+    --texte: #1d1d2e;
+    --gris: #f1f1f1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--fond);
+    color: var(--texte);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  header {
+    text-align: center;
+    padding: 30px 20px 20px;
+    background: linear-gradient(135deg, #e63946, #f4a261);
+    border-radius: 24px;
+    color: white;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '🇪🇸';
+    font-size: 80px;
+    position: absolute;
+    top: -10px; left: -10px;
+    opacity: 0.15;
+  }
+  header h1 {
+    font-family: 'Pacifico', cursive;
+    font-size: 2.2rem;
+    text-shadow: 2px 3px 0 rgba(0,0,0,0.2);
+  }
+  header p { font-size: 1rem; margin-top: 6px; opacity: 0.9; }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.3);
+    border-radius: 20px;
+    height: 10px;
+    margin-top: 14px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: white;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .score-badge {
+    display: inline-block;
+    background: white;
+    color: var(--rouge);
+    font-weight: 900;
+    font-size: 1rem;
+    padding: 4px 16px;
+    border-radius: 30px;
+    margin-top: 10px;
+  }
+
+  .question-card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    border-left: 6px solid var(--bleu);
+    animation: fadeIn 0.4s ease;
+  }
+  .question-card.meteo { border-left-color: var(--bleu); }
+  .question-card.vetements { border-left-color: var(--vert); }
+  .question-card.vocab { border-left-color: var(--or); }
+  .question-card.culture { border-left-color: var(--rouge); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .meteo .question-tag { background: #dbeafe; color: var(--bleu); }
+  .vetements .question-tag { background: #d1fae5; color: var(--vert); }
+  .vocab .question-tag { background: #fef3c7; color: #92400e; }
+  .culture .question-tag { background: #fee2e2; color: var(--rouge); }
+
+  .question-text {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 480px) {
+    .options { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.6rem; }
+  }
+
+  .option-btn {
+    background: var(--gris);
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+    color: var(--texte);
+  }
+  .option-btn:hover:not(:disabled) {
+    background: #e8f4fd;
+    border-color: var(--bleu);
+    transform: translateY(-2px);
+  }
+  .option-btn.correct {
+    background: #d1fae5;
+    border-color: var(--vert);
+    color: #065f46;
+  }
+  .option-btn.wrong {
+    background: #fee2e2;
+    border-color: var(--rouge);
+    color: #991b1b;
+  }
+  .option-btn.reveal {
+    background: #fef3c7;
+    border-color: var(--or);
+    color: #78350f;
+  }
+
+  .feedback {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 10px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #d1fae5; color: #065f46; }
+  .feedback.nope { background: #fee2e2; color: #991b1b; }
+
+  .input-section input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border 0.2s;
+  }
+  .input-section input:focus { border-color: var(--bleu); }
+  .input-section .check-btn {
+    margin-top: 10px;
+    background: var(--bleu);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 22px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .input-section .check-btn:hover { background: #1d5170; }
+
+  .results-panel {
+    background: linear-gradient(135deg, #1d1d2e, #2a2a4a);
+    color: white;
+    border-radius: 24px;
+    padding: 36px;
+    text-align: center;
+    margin-top: 30px;
+    display: none;
+  }
+  .results-panel.show { display: block; animation: fadeIn 0.6s ease; }
+  .results-panel .emoji { font-size: 4rem; margin-bottom: 10px; }
+  .results-panel h2 {
+    font-family: 'Pacifico', cursive;
+    font-size: 2rem;
+    margin-bottom: 8px;
+  }
+  .results-panel .score-big {
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--jaune);
+    line-height: 1;
+    margin: 14px 0;
+  }
+  .results-panel p { opacity: 0.85; font-size: 1rem; margin-bottom: 20px; }
+  .retry-btn {
+    background: var(--jaune);
+    color: #1d1d2e;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 16px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .retry-btn:hover { transform: scale(1.05); }
+
+  .section-title {
+    font-family: 'Pacifico', cursive;
+    font-size: 1.3rem;
+    margin: 28px 0 14px;
+    color: var(--texte);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(to right, #e63946, transparent);
+    border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Quiz Espagnol 5ème 🇪🇸</h1>
+  <p>Météo • Vêtements • Vocabulaire • Culture</p>
+  <div class="score-badge">Score : <span id="scoreDisplay">0</span> / <span id="totalDisplay">0</span></div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+</header>
+
+<div id="quizContainer"></div>
+
+<div class="results-panel" id="results">
+  <div class="emoji" id="resultsEmoji">🌟</div>
+  <h2>Résultat final</h2>
+  <div class="score-big" id="finalScore">0/0</div>
+  <p id="resultMsg"></p>
+  <button class="retry-btn" onclick="resetQuiz()">🔄 Recommencer</button>
+</div>
+
+<script>
+const questions = [
+  // MÉTÉO
+  { cat: 'meteo', label: '🌤️ Météo', type: 'qcm',
+    q: 'Que signifie "Hace calor" ?',
+    opts: ['Il fait froid', 'Il fait chaud', 'Il pleut', 'Il y a du vent'],
+    ans: 'Il fait chaud' },
+  { cat: 'meteo', label: '🌤️ Météo', type: 'qcm',
+    q: 'Comment dit-on "Il neige" en espagnol ?',
+    opts: ['Llueve', 'Hay tormenta', 'Nieva', 'Hace viento'],
+    ans: 'Nieva' },
+  { cat: 'meteo', label: '🌤️ Météo', type: 'qcm',
+    q: '"Hay nubes" signifie :',
+    opts: ['Il fait beau', 'Il y a des nuages', 'Il y a de l\'orage', 'Il fait soleil'],
+    ans: 'Il y a des nuages' },
+  { cat: 'meteo', label: '🌤️ Météo', type: 'qcm',
+    q: 'Comment traduis-tu "Il y a du vent" ?',
+    opts: ['Hace frío', 'Hay tormenta', 'Hace viento', 'Llueve'],
+    ans: 'Hace viento' },
+  { cat: 'meteo', label: '🌤️ Météo', type: 'input',
+    q: 'Traduis en espagnol : "Il fait mauvais temps"',
+    ans: 'Hace mal tiempo' },
+  { cat: 'meteo', label: '🌤️ Météo', type: 'qcm',
+    q: '"Llueve a cántaros" veut dire :',
+    opts: ['Il fait chaud', 'Il pleut des cordes', 'Il y a des éclairs', 'Il neige fort'],
+    ans: 'Il pleut des cordes' },
+
+  // VÊTEMENTS
+  { cat: 'vetements', label: '👗 Vêtements', type: 'qcm',
+    q: 'Que signifie "un abrigo" ?',
+    opts: ['Un pull', 'Un T-shirt', 'Un manteau', 'Un blouson'],
+    ans: 'Un manteau' },
+  { cat: 'vetements', label: '👗 Vêtements', type: 'qcm',
+    q: 'Comment dit-on "des bottes" en espagnol ?',
+    opts: ['Una cazadora', 'Unas botas', 'Un jersey', 'Una camiseta'],
+    ans: 'Unas botas' },
+  { cat: 'vetements', label: '👗 Vêtements', type: 'qcm',
+    q: '"Una camiseta" c\'est :',
+    opts: ['Un manteau', 'Un blazer', 'Un T-shirt', 'Un pull'],
+    ans: 'Un T-shirt' },
+  { cat: 'vetements', label: '👗 Vêtements', type: 'input',
+    q: 'Traduis : "un pull" en espagnol',
+    ans: 'un jersey' },
+  { cat: 'vetements', label: '👗 Vêtements', type: 'qcm',
+    q: 'Quel vêtement porte-t-on "cuando hace calor" ?',
+    opts: ['Un abrigo', 'Unas botas', 'Una camiseta', 'Un jersey'],
+    ans: 'Una camiseta' },
+
+  // VOCABULAIRE
+  { cat: 'vocab', label: '📝 Vocabulaire', type: 'qcm',
+    q: '"Siempre" signifie :',
+    opts: ['Jamais', 'Parfois', 'Toujours', 'Beaucoup'],
+    ans: 'Toujours' },
+  { cat: 'vocab', label: '📝 Vocabulaire', type: 'qcm',
+    q: 'Comment dit-on "aussi" en espagnol ?',
+    opts: ['Solo', 'Nunca', 'También', 'Mucho'],
+    ans: 'También' },
+  { cat: 'vocab', label: '📝 Vocabulaire', type: 'qcm',
+    q: '"Nunca" signifie :',
+    opts: ['Toujours', 'Jamais', 'Seulement', 'Agréable'],
+    ans: 'Jamais' },
+  { cat: 'vocab', label: '📝 Vocabulaire', type: 'input',
+    q: 'Traduis "beaucoup" en espagnol (masculin)',
+    ans: 'mucho' },
+
+  // CULTURE
+  { cat: 'culture', label: '🌍 Culture', type: 'qcm',
+    q: 'En España, en verano... que porte-t-on ?',
+    opts: ['Un abrigo', 'Una camiseta', 'Unas botas', 'Un jersey'],
+    ans: 'Una camiseta' },
+  { cat: 'culture', label: '🌍 Culture', type: 'qcm',
+    q: 'Que signifie "Hay que llevar" ?',
+    opts: ['J\'aime porter', 'Il ne faut pas porter', 'Il faut porter', 'Je porte'],
+    ans: 'Il faut porter' },
+  { cat: 'culture', label: '🌍 Culture', type: 'qcm',
+    q: 'Quelle règle importante sur la météo ?',
+    opts: ['"Llueve" s\'utilise avec "hace"', '"Llueve" s\'utilise seul (sans "hace")', '"Hay" = il fait', '"Hace" = il y a'],
+    ans: '"Llueve" s\'utilise seul (sans "hace")' },
+];
+
+let answered = {};
+let score = 0;
+
+function buildQuiz() {
+  answered = {};
+  score = 0;
+  updateScore();
+
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  const sections = [
+    { key: 'meteo', title: '🌤️ La Météo' },
+    { key: 'vetements', title: '👗 La Ropa' },
+    { key: 'vocab', title: '📝 Vocabulaire Utile' },
+    { key: 'culture', title: '🌍 Culture & Espagne' },
+  ];
+
+  sections.forEach(sec => {
+    const sqs = questions.filter(q => q.cat === sec.key);
+    if (!sqs.length) return;
+    const titleEl = document.createElement('div');
+    titleEl.className = 'section-title';
+    titleEl.textContent = sec.title;
+    container.appendChild(titleEl);
+
+    sqs.forEach((q, localIdx) => {
+      const globalIdx = questions.indexOf(q);
+      const card = document.createElement('div');
+      card.className = `question-card ${q.cat}`;
+      card.id = `q${globalIdx}`;
+
+      const tag = document.createElement('span');
+      tag.className = 'question-tag';
+      tag.textContent = q.label;
+      card.appendChild(tag);
+
+      const qText = document.createElement('div');
+      qText.className = 'question-text';
+      qText.textContent = `${localIdx + 1}. ${q.q}`;
+      card.appendChild(qText);
+
+      if (q.type === 'qcm') {
+        const opts = document.createElement('div');
+        opts.className = 'options';
+        q.opts.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.textContent = opt;
+          btn.onclick = () => checkQCM(globalIdx, opt, btn, opts);
+          opts.appendChild(btn);
+        });
+        card.appendChild(opts);
+      } else {
+        const section = document.createElement('div');
+        section.className = 'input-section';
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.placeholder = 'Tape ta réponse ici...';
+        inp.id = `inp${globalIdx}`;
+        inp.onkeydown = (e) => { if (e.key === 'Enter') checkInput(globalIdx); };
+        const btn = document.createElement('button');
+        btn.className = 'check-btn';
+        btn.textContent = '✅ Vérifier';
+        btn.onclick = () => checkInput(globalIdx);
+        section.appendChild(inp);
+        section.appendChild(btn);
+        card.appendChild(section);
+      }
+
+      const fb = document.createElement('div');
+      fb.className = 'feedback';
+      fb.id = `fb${globalIdx}`;
+      card.appendChild(fb);
+
+      container.appendChild(card);
+    });
+  });
+}
+
+function checkQCM(idx, chosen, btn, optsEl) {
+  if (answered[idx]) return;
+  answered[idx] = true;
+  const q = questions[idx];
+  const allBtns = optsEl.querySelectorAll('.option-btn');
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q.ans) b.classList.add('correct');
+    else if (b === btn && chosen !== q.ans) b.classList.add('wrong');
+  });
+  const fb = document.getElementById(`fb${idx}`);
+  if (chosen === q.ans) {
+    score++;
+    fb.className = 'feedback show ok';
+    fb.textContent = '✅ Bravo ! Bonne réponse !';
+  } else {
+    fb.className = 'feedback show nope';
+    fb.textContent = `❌ La bonne réponse était : "${q.ans}"`;
+  }
+  updateScore();
+  checkAllAnswered();
+}
+
+function checkInput(idx) {
+  if (answered[idx]) return;
+  const q = questions[idx];
+  const inp = document.getElementById(`inp${idx}`);
+  const val = inp.value.trim().toLowerCase();
+  const correct = q.ans.toLowerCase();
+  answered[idx] = true;
+  inp.disabled = true;
+  document.querySelector(`#q${idx} .check-btn`).disabled = true;
+  const fb = document.getElementById(`fb${idx}`);
+  if (val === correct || val === correct.replace(/^un |^une |^des /, '')) {
+    score++;
+    inp.style.borderColor = '#2a9d8f';
+    fb.className = 'feedback show ok';
+    fb.textContent = '✅ Parfait !';
+  } else {
+    inp.style.borderColor = '#e63946';
+    fb.className = 'feedback show nope';
+    fb.textContent = `❌ La bonne réponse : "${q.ans}"`;
+  }
+  updateScore();
+  checkAllAnswered();
+}
+
+function updateScore() {
+  const total = questions.length;
+  document.getElementById('scoreDisplay').textContent = score;
+  document.getElementById('totalDisplay').textContent = total;
+  const done = Object.keys(answered).length;
+  document.getElementById('progressBar').style.width = `${(done/total)*100}%`;
+}
+
+function checkAllAnswered() {
+  if (Object.keys(answered).length === questions.length) {
+    setTimeout(showResults, 600);
+  }
+}
+
+function showResults() {
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  document.getElementById('finalScore').textContent = `${score}/${total}`;
+  let emoji, msg;
+  if (pct === 100) { emoji = '🏆'; msg = '¡Perfecto! Tu as tout bon, campeón/campeona !'; }
+  else if (pct >= 80) { emoji = '🌟'; msg = '¡Muy bien! Excellent travail, continue comme ça !'; }
+  else if (pct >= 60) { emoji = '😊'; msg = 'Pas mal ! Relis la fiche et réessaie !'; }
+  else if (pct >= 40) { emoji = '📖'; msg = 'Encore un peu de révision et tu vas progresser !'; }
+  else { emoji = '💪'; msg = 'N\'abandonne pas ! Relis bien ta fiche de révision.'; }
+  document.getElementById('resultsEmoji').textContent = emoji;
+  document.getElementById('resultMsg').textContent = msg;
+  const panel = document.getElementById('results');
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetQuiz() {
+  document.getElementById('results').classList.remove('show');
+  score = 0;
+  buildQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
